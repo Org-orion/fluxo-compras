@@ -198,17 +198,13 @@ Pages.Login = {
       // Suporte a username ou e-mail
       let emailLogin = email;
       if (!email.includes('@')) {
-        const { data: userRow } = await _sb
-          .from('concrem_fxcp_usuarios')
-          .select('email')
-          .eq('username', email)
-          .eq('ativo', true)
-          .maybeSingle();
-        if (!userRow) {
+        // Depois da Etapa B o anônimo não lê a tabela de usuários: a função devolve só o e-mail.
+        const { data: emailDoUsuario } = await _sb.rpc('fxcp_email_por_username', { p_username: email });
+        if (!emailDoUsuario) {
           this._mostrarErro('Usuário não encontrado.');
           return;
         }
-        emailLogin = userRow.email;
+        emailLogin = emailDoUsuario;
       }
 
       const { data, error } = await _sb.auth.signInWithPassword({
